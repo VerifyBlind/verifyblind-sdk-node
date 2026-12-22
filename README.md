@@ -201,6 +201,7 @@ app.post('/api/callback', express.raw({ type: '*/*' }), async (req, res) => {
 
 | Sürüm | Açıklama |
 |---------|-------------|
+| 1.1.0 | `httpTimeoutMs` seçeneği: anahtar isteği varsayılan olarak 10 saniyede kesilir (`KEY_FETCH_FAILED`) |
 | 1.0.0 | İlk sürüm: token doğrulama, nonce + sorulan koşul, webhook, callback çözme, PCR0 |
 
 ---
@@ -401,6 +402,7 @@ app.post('/api/callback', express.raw({ type: '*/*' }), async (req, res) => {
 
 | Version | Description |
 |---------|-------------|
+| 1.1.0 | `httpTimeoutMs` option: a key request is stopped after 10 seconds by default (`KEY_FETCH_FAILED`) |
 | 1.0.0 | First version: token verify, nonce + asked check, webhook, callback decrypt, PCR0 |
 
 ---
