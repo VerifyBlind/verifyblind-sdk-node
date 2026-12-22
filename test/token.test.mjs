@@ -1,3 +1,4 @@
+import http from 'node:http';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { createVerifier, VerifyBlindError, checkAsked } from '../dist/index.js';
@@ -149,6 +150,22 @@ describe('enclave key cache', () => {
     await rejectsWith(setup({ keys: ['QUJD'] }).verifier.verifyToken(makeToken(enclaveA.privateKey, goodPayload)), 'KEY_FETCH_FAILED');
     const throwing = createVerifier({ fetch: async () => { throw new Error('ECONNREFUSED'); } });
     await rejectsWith(throwing.verifyToken(makeToken(enclaveA.privateKey, goodPayload)), 'KEY_FETCH_FAILED');
+  });
+
+  test('a key request that never answers is KEY_FETCH_FAILED after httpTimeoutMs', async () => {
+    const server = http.createServer((req, res) => {
+      if (req.url.startsWith('/slow-body')) res.write('AAAA');
+    });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    try {
+      for (const prefix of ['', '/slow-body']) {
+        const v = createVerifier({ apiBaseUrl: `http://127.0.0.1:${server.address().port}${prefix}`, httpTimeoutMs: 200 });
+        await rejectsWith(v.verifyToken(makeToken(enclaveA.privateKey, goodPayload)), 'KEY_FETCH_FAILED');
+      }
+    } finally {
+      server.closeAllConnections?.();
+      server.close();
+    }
   });
 });
 

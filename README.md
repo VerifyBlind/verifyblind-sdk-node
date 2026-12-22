@@ -117,6 +117,7 @@ Neden: tarayıcı isteği DevTools'ta değiştirilebilir. Ziyaretçi `"18+"`'yı
 loglamaz ve hata mesajlarına bu kodları koymaz. `r` nesnesinin tamamını loglamayın.
 
 Demo kartı sonuçları `validations.is_test: true` taşır (`r.isTest`) ve kodları `TEST_` ile başlar.
+Demo kart her partnerde çalışır ve yaş cevabı içermez.
 `verifyAndConsume` bunları varsayılan olarak `TEST_CARD` hatasıyla reddeder; yalnız test ortamında
 `createVerifier({ allowTestCards: true })` verin.
 
@@ -124,7 +125,7 @@ Demo kartı sonuçları `validations.is_test: true` taşır (`r.isTest`) ve kodl
 
 | Fonksiyon | Açıklama |
 |---|---|
-| `createVerifier(options?)` | Verifier oluşturur. Seçenekler: `apiBaseUrl` (varsayılan `https://api.verifyblind.com`), `keyCacheMs` (60 000), `webhookKeyCacheMs` (3 600 000), `webhookToleranceSec` (300), `allowTestCards` (`false`), `fetch`, `now` |
+| `createVerifier(options?)` | Verifier oluşturur. Seçenekler: `apiBaseUrl` (varsayılan `https://api.verifyblind.com`), `keyCacheMs` (60 000), `webhookKeyCacheMs` (3 600 000), `webhookToleranceSec` (300), `httpTimeoutMs` (10 000), `allowTestCards` (`false`), `fetch`, `now` |
 | `verifier.verifyAndConsume(token, consumeNonce)` | İmza → nonce tüketme → sorulan koşul. `{ ok: true, nonce, validations, asked, isTest, payload }` ya da `{ ok: false, error }`. Doğrulama hatasında fırlatmaz |
 | `verifier.verifyToken(token)` | Yalnız imza. `VerifiedResult` döner ya da `VerifyBlindError` fırlatır. Nonce'u siz tüketmelisiniz |
 | `verifier.verifySigned({ payload, signature })` | `verifyToken`'ın çözülmüş hâli |
@@ -200,7 +201,7 @@ app.post('/api/callback', express.raw({ type: '*/*' }), async (req, res) => {
 
 | Sürüm | Açıklama |
 |---------|-------------|
-| 0.1.0 | İlk sürüm (yayımlanmadı): token doğrulama, nonce + sorulan koşul, webhook, callback çözme, PCR0 |
+| 1.0.0 | İlk sürüm: token doğrulama, nonce + sorulan koşul, webhook, callback çözme, PCR0 |
 
 ---
 
@@ -316,6 +317,7 @@ write them to `console.log`, request logs, error tracking (Sentry etc.) or analy
 and keeps them out of error messages. Do not log the whole `r` object.
 
 Demo-card results carry `validations.is_test: true` (`r.isTest`) and codes prefixed `TEST_`.
+The demo card works with every partner and carries no age answer.
 `verifyAndConsume` rejects them by default with `TEST_CARD`; pass `createVerifier({ allowTestCards: true })` on
 test setups only.
 
@@ -323,7 +325,7 @@ test setups only.
 
 | Function | Description |
 |---|---|
-| `createVerifier(options?)` | Creates a verifier. Options: `apiBaseUrl` (default `https://api.verifyblind.com`), `keyCacheMs` (60 000), `webhookKeyCacheMs` (3 600 000), `webhookToleranceSec` (300), `allowTestCards` (`false`), `fetch`, `now` |
+| `createVerifier(options?)` | Creates a verifier. Options: `apiBaseUrl` (default `https://api.verifyblind.com`), `keyCacheMs` (60 000), `webhookKeyCacheMs` (3 600 000), `webhookToleranceSec` (300), `httpTimeoutMs` (10 000), `allowTestCards` (`false`), `fetch`, `now` |
 | `verifier.verifyAndConsume(token, consumeNonce)` | Signature → nonce consume → asked check. `{ ok: true, nonce, validations, asked, isTest, payload }` or `{ ok: false, error }`. Does not throw for verification failures |
 | `verifier.verifyToken(token)` | Signature only. Returns `VerifiedResult` or throws `VerifyBlindError`. You must consume the nonce |
 | `verifier.verifySigned({ payload, signature })` | `verifyToken` for an already-decoded token |
@@ -399,7 +401,7 @@ app.post('/api/callback', express.raw({ type: '*/*' }), async (req, res) => {
 
 | Version | Description |
 |---------|-------------|
-| 0.1.0 | First version (unpublished): token verify, nonce + asked check, webhook, callback decrypt, PCR0 |
+| 1.0.0 | First version: token verify, nonce + asked check, webhook, callback decrypt, PCR0 |
 
 ---
 

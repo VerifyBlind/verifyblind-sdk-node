@@ -105,7 +105,7 @@ class KeyCache {
   }
 }
 
-/** A demo-card result (test partners only): `is_test: true` or identity codes with the `TEST_` prefix. */
+/** A demo-card result: `is_test: true` or identity codes with the `TEST_` prefix. */
 function isTestResult(v: Validations): boolean {
   if (v.is_test === true) return true;
   return [v.user_id, v.nsbd_id, v.doc_id].some((c) => typeof c === 'string' && c.startsWith('TEST_'));
@@ -114,6 +114,7 @@ function isTestResult(v: Validations): boolean {
 export function createVerifier(options: VerifierOptions = {}): Verifier {
   const baseUrl = (options.apiBaseUrl ?? DEFAULT_API_BASE_URL).replace(/\/+$/, '');
   const now = options.now ?? Date.now;
+  const timeoutMs = options.httpTimeoutMs ?? 10_000;
   const toleranceSec = options.webhookToleranceSec ?? 300;
 
   const doFetch: FetchLike = (url, init) => {
@@ -123,15 +124,19 @@ export function createVerifier(options: VerifierOptions = {}): Verifier {
   };
 
   async function fetchText(path: string): Promise<string> {
-    let res: Awaited<ReturnType<FetchLike>>;
     try {
       // cache: 'no-store' — Next.js patches fetch and would otherwise cache this GET.
-      res = await doFetch(`${baseUrl}${path}`, { method: 'GET', cache: 'no-store' });
+      const res = await doFetch(`${baseUrl}${path}`, {
+        method: 'GET',
+        cache: 'no-store',
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (!res.ok) throw new VerifyBlindError('KEY_FETCH_FAILED', `GET ${path} returned HTTP ${res.status}`);
+      return await res.text();
     } catch (e) {
+      if (e instanceof VerifyBlindError) throw e;
       throw new VerifyBlindError('KEY_FETCH_FAILED', `GET ${path} failed`, { cause: e });
     }
-    if (!res.ok) throw new VerifyBlindError('KEY_FETCH_FAILED', `GET ${path} returned HTTP ${res.status}`);
-    return res.text();
   }
 
   function keyLoader(path: string, parse: (text: string) => KeyObject): () => Promise<KeyObject> {

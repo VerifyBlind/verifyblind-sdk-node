@@ -58,7 +58,7 @@ export type VerifyOutcome =
   | (VerifiedResult & { ok: true; asked: Asked })
   | { ok: false; error: import('./errors.js').VerifyBlindError };
 
-export type FetchLike = (input: string, init?: { method?: string; headers?: Record<string, string>; cache?: string }) => Promise<{
+export type FetchLike = (input: string, init?: { method?: string; headers?: Record<string, string>; cache?: string; signal?: AbortSignal }) => Promise<{
   ok: boolean;
   status: number;
   text(): Promise<string>;
@@ -73,13 +73,15 @@ export interface VerifierOptions {
   webhookKeyCacheMs?: number;
   /** Allowed clock difference for webhook timestamps, in seconds. Default 300. */
   webhookToleranceSec?: number;
+  /** Time limit for one key request, in milliseconds. Default 10 000. */
+  httpTimeoutMs?: number;
   /** `fetch` replacement (tests, proxies). Default: global `fetch`. */
   fetch?: FetchLike;
   /** Clock replacement for tests. Returns milliseconds since epoch. Default `Date.now`. */
   now?: () => number;
   /**
    * Accept demo-card results (`validations.is_test: true` or `TEST_` codes) in `verifyAndConsume` /
-   * `consumeAndCheck`. Demo cards work only for test partners. Default `false`: turn on for test setups only.
+   * `consumeAndCheck`. The demo card works with every partner. Default `false`: turn on for test setups only.
    */
   allowTestCards?: boolean;
 }
