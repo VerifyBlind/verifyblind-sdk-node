@@ -11,6 +11,7 @@
 VerifyBlind doğrulama sonucunu **kendi sunucunuzda** birkaç satırla doğrulamak için resmi Node.js kütüphanesi.
 Node.js 18+, TypeScript tipleriyle gelir, çalışma zamanında hiçbir bağımlılığı yoktur (`node:crypto` ve
 yerleşik `fetch`). ESM ve CommonJS ile çalışır; Express, Next.js, Fastify ve benzerlerinde kullanılabilir.
+Cloudflare Workers'ta da çalışır (1.1.1+): `nodejs_compat` açık, `compatibility_date` 2024-11-11 ya da sonrası olmalı.
 
 ## Ne yapar
 
@@ -201,6 +202,7 @@ app.post('/api/callback', express.raw({ type: '*/*' }), async (req, res) => {
 
 | Sürüm | Açıklama |
 |---------|-------------|
+| 1.1.1 | Düzeltme: Cloudflare Workers'ta geçerli imzalar artık reddedilmiyor |
 | 1.1.0 | `httpTimeoutMs` seçeneği: anahtar isteği varsayılan olarak 10 saniyede kesilir (`KEY_FETCH_FAILED`) |
 | 1.0.0 | İlk sürüm: token doğrulama, nonce + sorulan koşul, webhook, callback çözme, PCR0 |
 
@@ -211,6 +213,7 @@ app.post('/api/callback', express.raw({ type: '*/*' }), async (req, res) => {
 The official Node.js library for verifying a VerifyBlind result **on your own server** in a few lines.
 Node.js 18+, TypeScript types included, zero runtime dependencies (`node:crypto` and the built-in `fetch`).
 Works with ESM and CommonJS, in Express, Next.js, Fastify and the like.
+Also runs on Cloudflare Workers (1.1.1+) with `nodejs_compat` and a `compatibility_date` of 2024-11-11 or later.
 
 ### What it does
 
@@ -402,6 +405,7 @@ app.post('/api/callback', express.raw({ type: '*/*' }), async (req, res) => {
 
 | Version | Description |
 |---------|-------------|
+| 1.1.1 | Fix: valid signatures are no longer rejected on Cloudflare Workers |
 | 1.1.0 | `httpTimeoutMs` option: a key request is stopped after 10 seconds by default (`KEY_FETCH_FAILED`) |
 | 1.0.0 | First version: token verify, nonce + asked check, webhook, callback decrypt, PCR0 |
 
