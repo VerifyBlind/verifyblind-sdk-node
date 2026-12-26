@@ -2,8 +2,8 @@ import {
   constants,
   createDecipheriv,
   createPublicKey,
+  createVerify,
   privateDecrypt,
-  verify,
   type KeyLike,
   type KeyObject,
 } from 'node:crypto';
@@ -28,26 +28,36 @@ export function parsePemFromJson(text: string): KeyObject {
   return createPublicKey(pem);
 }
 
-export function verifyPss(data: Buffer, signatureB64: string, key: KeyObject): boolean {
+/**
+ * createVerify with a PEM key, not `crypto.verify` with a KeyObject: on Cloudflare Workers the latter
+ * throws, and `crypto.verify` returns false for valid PSS signatures.
+ */
+function verifyRsa(
+  data: Buffer,
+  signatureB64: string,
+  key: KeyObject,
+  options: { padding: number; saltLength?: number },
+): boolean {
   try {
-    return verify(
-      'sha256',
-      data,
-      { key, padding: constants.RSA_PKCS1_PSS_PADDING, saltLength: PSS_SALT_LENGTH },
-      Buffer.from(signatureB64, 'base64'),
-    );
+    const pem = key.export({ format: 'pem', type: 'spki' });
+    return createVerify('sha256')
+      .update(data)
+      .verify({ key: pem, ...options }, Buffer.from(signatureB64, 'base64'));
   } catch {
     return false;
   }
 }
 
+export function verifyPss(data: Buffer, signatureB64: string, key: KeyObject): boolean {
+  return verifyRsa(data, signatureB64, key, {
+    padding: constants.RSA_PKCS1_PSS_PADDING,
+    saltLength: PSS_SALT_LENGTH,
+  });
+}
+
 /** PCR0 authorization signature: RSA PKCS#1 v1.5 (NOT PSS), SHA-256, over the PCR0 hex string. */
 export function verifyPkcs1(data: Buffer, signatureB64: string, key: KeyObject): boolean {
-  try {
-    return verify('sha256', data, { key, padding: constants.RSA_PKCS1_PADDING }, Buffer.from(signatureB64, 'base64'));
-  } catch {
-    return false;
-  }
+  return verifyRsa(data, signatureB64, key, { padding: constants.RSA_PKCS1_PADDING });
 }
 
 /**
